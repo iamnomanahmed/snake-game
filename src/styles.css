@@ -1,0 +1,375 @@
+/* ============================================================
+   Theme variables — toggled via [data-theme] on <html>
+   ============================================================ */
+:root[data-theme='dark'] {
+  --bg-color: #0f172a;
+  --container-bg: #1e293b;
+  --board-bg: #0b1220;
+  --board-border: #334155;
+  --grid-line: rgba(255, 255, 255, 0.03);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent: #22c55e;
+  --accent-dark: #16a34a;
+  --danger: #ef4444;
+  --food-color: #f97316;
+  --overlay-bg: rgba(15, 23, 42, 0.88);
+  --btn-bg: #334155;
+  --btn-bg-hover: #475569;
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='light'] {
+  --bg-color: #f1f5f9;
+  --container-bg: #ffffff;
+  --board-bg: #e2e8f0;
+  --board-border: #cbd5e1;
+  --grid-line: rgba(0, 0, 0, 0.04);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent: #16a34a;
+  --accent-dark: #15803d;
+  --danger: #dc2626;
+  --food-color: #ea580c;
+  --overlay-bg: rgba(241, 245, 249, 0.92);
+  --btn-bg: #e2e8f0;
+  --btn-bg-hover: #cbd5e1;
+  --shadow: rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================================
+   Base / reset
+   ============================================================ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* ============================================================
+   Game container
+   ============================================================ */
+.game-container {
+  width: 100%;
+  max-width: 480px;
+  background: var(--container-bg);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 12px 32px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: background-color 0.25s ease;
+}
+
+/* ============================================================
+   HUD
+   ============================================================ */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hud-scores {
+  display: flex;
+  gap: 12px;
+}
+
+.hud-score-box {
+  display: flex;
+  flex-direction: column;
+  background: var(--board-bg);
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-width: 84px;
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.hud-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: var(--btn-bg);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.icon-btn:hover {
+  background: var(--btn-bg-hover);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* ============================================================
+   Game board
+   ============================================================ */
+.game-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: var(--board-bg);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 5% 5%;
+  border: 2px solid var(--board-border);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+/* ============================================================
+   Snake
+   ============================================================ */
+.snake-segment {
+  position: absolute;
+  box-sizing: border-box;
+  transition: left 0.1s linear, top 0.1s linear;
+}
+
+.snake-body {
+  background-color: var(--accent);
+  border: 1px solid var(--accent-dark);
+  border-radius: 4px;
+}
+
+.snake-head {
+  background-color: var(--accent-dark);
+  border-radius: 6px;
+  z-index: 2;
+}
+
+.snake-eye {
+  position: absolute;
+  width: 14%;
+  height: 14%;
+  background: var(--text-primary);
+  border-radius: 50%;
+  top: 25%;
+}
+
+.snake-eye-left {
+  left: 20%;
+}
+
+.snake-eye-right {
+  right: 20%;
+}
+
+/* ============================================================
+   Food
+   ============================================================ */
+.food {
+  position: absolute;
+  box-sizing: border-box;
+  background-color: var(--food-color);
+  border-radius: 50%;
+  animation: pulse 0.9s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.78);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+}
+
+/* ============================================================
+   Overlays (start / pause / game over)
+   ============================================================ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--overlay-bg);
+  text-align: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.overlay-title {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.overlay-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.overlay-gameover .overlay-title {
+  color: var(--danger);
+}
+
+.overlay-highscore {
+  margin: 0;
+  font-weight: 700;
+  color: var(--food-color);
+}
+
+.primary-btn {
+  margin-top: 8px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.primary-btn:hover {
+  background: var(--accent-dark);
+}
+
+.primary-btn:active {
+  transform: scale(0.96);
+}
+
+/* ============================================================
+   Mobile D-pad
+   ============================================================ */
+.dpad {
+  display: grid;
+  grid-template-columns: 56px 56px 56px;
+  grid-template-rows: 56px 56px;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px auto 0;
+}
+
+.dpad-btn {
+  border: none;
+  border-radius: 12px;
+  background: var(--btn-bg);
+  color: var(--text-primary);
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.dpad-btn:hover {
+  background: var(--btn-bg-hover);
+}
+
+.dpad-btn:active {
+  transform: scale(0.9);
+}
+
+.dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dpad-down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Hide the D-pad on larger screens where keyboard controls are expected,
+   but keep it available on touch devices regardless of width. */
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  .dpad {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Hint text
+   ============================================================ */
+.hint-text {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ============================================================
+   Small screens
+   ============================================================ */
+@media (max-width: 360px) {
+  .hud-score-box {
+    min-width: 70px;
+    padding: 6px 10px;
+  }
+
+  .overlay-title {
+    font-size: 1.5rem;
+  }
+}
